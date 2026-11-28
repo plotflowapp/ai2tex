@@ -230,6 +230,52 @@
 
     </div>
 
+
+    <!-- When the built-in modifier is enough, and when it is not -->
+
+    <h2 style="margin-top:64px">Built-in Retopology or ai2tex?</h2>
+
+    <p class="body">
+      The built-in 3ds Max Retopology modifier can carry your UVs over to the
+      new mesh, so for simple models it may be all you need. ai2tex is for the
+      cases where you want a new, clean UV layout and still need the original
+      look on it
+    </p>
+
+    <div class="cards two-col">
+
+      <article class="card">
+
+        <h3>Built-in Retopology is often enough when</h3>
+
+        <ul class="clean">
+          <li>The existing UV layout is fine and you only need fewer polygons</li>
+          <li>You want to keep the UVs and maps as they are</li>
+          <li>The model is a simple prop that does not need a new unwrap</li>
+        </ul>
+
+      </article>
+
+      <article class="card">
+
+        <h3>ai2tex helps when</h3>
+
+        <ul class="clean">
+          <li>You want a new, clean UV layout after retopology</li>
+          <li>You use your own Target, for example from Quad Remesher or another tool</li>
+          <li>You want a lighter texture, for example 1K or 2K from a heavy 4K or 8K map</li>
+        </ul>
+
+      </article>
+
+    </div>
+
+    <p class="body" style="margin-top:24px">
+      ai2tex transfers Diffuse / Base Color and Normal maps only, and it does
+      not create the unwrap for you. AI-generated models often have fragmented
+      UVs, but not always, so the result depends on the model
+    </p>
+
   </div>
 
 </section>

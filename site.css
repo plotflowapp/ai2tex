@@ -70,6 +70,10 @@ p + h2 {
   gap: 24px;
 }
 
+.cards.two-col {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .card {
   padding: 30px;
 }
@@ -124,6 +128,10 @@ p + h2 {
 
   .section {
     padding: 60px 0;
+  }
+
+  .cards.two-col {
+    grid-template-columns: 1fr;
   }
 
   .download-box {

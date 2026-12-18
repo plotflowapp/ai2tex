@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to transfer textures from an AI-generated model to a retopologized mesh in 3ds Max</title>
+<meta name="description" content="AI generators like Hunyuan and Tripo give you a textured mesh with messy topology. Here is how to rebuild it and bake the color and normal maps onto clean UVs in 3ds Max.">
+<link rel="canonical" href="https://ai2tex.toritex.com/guides/transfer-textures-ai-model-retopology-3ds-max/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ai2tex">
+<meta property="og:title" content="How to transfer textures from an AI-generated model to a retopologized mesh in 3ds Max">
+<meta property="og:description" content="Rebuild an AI-generated mesh and bake its color and normal maps onto clean UVs in 3ds Max.">
+<meta property="og:url" content="https://ai2tex.toritex.com/guides/transfer-textures-ai-model-retopology-3ds-max/">
+<meta property="og:image" content="https://ai2tex.toritex.com/assets/a2texui.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/site.css">
+<style>
+  .guide { max-width: 780px; margin: 0 auto; padding: 40px 0 72px; }
+  .guide h2 { margin: 40px 0 12px; }
+  .guide h3 { margin: 26px 0 8px; }
+  .guide p, .guide li { line-height: 1.7; }
+  .guide ul, .guide ol { padding-left: 22px; }
+  .guide .table-wrap { margin: 16px 0 20px; overflow-x: auto; }
+  .guide figure.shot { margin: 22px 0; }
+  .guide figure.shot img { display: block; width: 100%; height: auto; border: 1px solid rgba(0,0,0,.12); border-radius: 12px; }
+  .guide figure.shot figcaption { margin-top: 8px; font-size: 14px; opacity: .75; }
+  .guide .meta { font-size: 14px; opacity: .7; margin-top: 10px; }
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "How to transfer textures from an AI-generated model to a retopologized mesh in 3ds Max",
+  "description": "Rebuild an AI-generated mesh and bake its color and normal maps onto clean UVs in 3ds Max with the free ai2tex script.",
+  "datePublished": "2026-12-18",
+  "dateModified": "2026-12-18",
+  "mainEntityOfPage": "https://ai2tex.toritex.com/guides/transfer-textures-ai-model-retopology-3ds-max/",
+  "author": {"@type": "Organization", "name": "Toritex", "url": "https://toritex.com/tools/"},
+  "publisher": {"@type": "Organization", "name": "Toritex", "url": "https://toritex.com/tools/"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "ai2tex", "item": "https://ai2tex.toritex.com/"},
+    {"@type": "ListItem", "position": 2, "name": "Documentation", "item": "https://ai2tex.toritex.com/documentation.html"},
+    {"@type": "ListItem", "position": 3, "name": "Transfer textures after retopology", "item": "https://ai2tex.toritex.com/guides/transfer-textures-ai-model-retopology-3ds-max/"}
+  ]
+}
+</script>
+</head>
+
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="/index.html">
+      <img class="brand-mark" src="/assets/logo-mark.svg" alt="">
+      <span>ai2tex</span>
+    </a>
+
+    <nav class="navlinks">
+      <a href="/index.html#how">How it works</a>
+      <a href="/index.html#features">Features</a>
+      <a href="/index.html#download">Download</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="https://toritex.com/tools/">All tools</a>
+    </nav>
+
+    <a class="navbtn" href="/index.html#download">Download free</a>
+  </div>
+</header>
+
+<main class="container">
+<article class="guide">
+
+<div class="eyebrow">AI2TEX · GUIDE</div>
+<h1>How to transfer textures from an AI-generated model to a retopologized mesh in 3ds Max</h1>
+<p class="meta">Updated December 18, 2026</p>
+
+<p>Image-to-3D tools such as Hunyuan and Tripo give you a mesh with a texture already on it. The shape is often fine. The mesh itself usually is not: the topology is dense and uneven, and the UVs are often split into many small fragments. If you want to rig it, optimize it or put it in a game engine, you need a cleaner mesh with its own UV layout, and the texture has to move onto it.</p>
+
+<p>This guide shows one way to do that with ai2tex, a free script for 3ds Max on Windows. It bakes Diffuse (Base Color) and Normal maps from the original model onto a simplified one.</p>
+
+<h2>What you need</h2>
+<ul>
+  <li><b>3ds Max.</b> ai2tex was tested on 3ds Max 2023 and 2025, and 2024 is expected to work as well. 2026 and 2027 have not been checked yet.</li>
+  <li><b>The AI model with its texture</b>, imported into the scene. This is the Source.</li>
+  <li><b>ai2tex.</b> Drag <span class="code">ai2tex_Install.ms</span> into an open 3ds Max window. It creates a macro that you can put on a toolbar (Customize &rarr; Customize User Interface &rarr; Toolbars, category ai2tex) or bind to a hotkey. To try it without installing, drag <span class="code">ai2tex.ms</span> into Max instead.</li>
+</ul>
+
+<h2>Step 1: import the Source</h2>
+<p>Import the model and check that the texture shows in the viewport. ai2tex reads Standard materials, Physical materials (Base Color only) and Multi/Sub-Object materials made of those two. Corona, V-Ray, Arnold and Standard Surface materials are not guaranteed to work and can give a black or gray result.</p>
+
+<figure class="shot">
+  <img src="/assets/guides/ai2tex-source-model.png" alt="AI-generated model with its texture imported into 3ds Max" loading="lazy" onerror="this.closest('figure').remove()">
+  <figcaption>The imported AI model with its texture (the Source).</figcaption>
+</figure>
+
+<h2>Step 2: get a Target mesh</h2>
+<p>You have two options.</p>
+<ul>
+  <li><b>Use the built-in Retopology.</b> Click <b>Pick Source</b>, then <b>Retopology</b>. ai2tex copies the Source as <span class="code">&lt;Source&gt;_retopo</span>, applies the Retopology modifier to the copy and collapses the result to Editable Poly. The original stays untouched. <b>Target faces</b> and <b>Quad tolerance %</b> control the result. This option needs Autodesk's Retopology modifier to be available in your Max.</li>
+  <li><b>Use your own tool.</b> Retopologize the model any way you like (Quad Remesher, for example), then click <b>Pick Target</b> and select the result.</li>
+</ul>
+<p>The built-in option can be enough for simple models with decent UVs. Check the result before you move on.</p>
+
+<figure class="shot">
+  <img src="/assets/guides/ai2tex-source-and-target.png" alt="Source and retopologized Target side by side in 3ds Max" loading="lazy" onerror="this.closest('figure').remove()">
+  <figcaption>The Source and the new Target next to each other.</figcaption>
+</figure>
+
+<h2>Step 3: unwrap the Target yourself</h2>
+<p>ai2tex does not create UVs, and the Retopology button does not either. A Target without UVs cannot be baked, so unwrap it yourself and note which UV channel you used. The default in ai2tex is channel 1. The unwrap should not have overlapping clusters in that channel.</p>
+
+<h2>Step 4: line up the two meshes</h2>
+<p>The Source and the Target must sit in the same place with the same rotation and scale. The bake projects from one onto the other, so the result depends on how closely they match. If they do not, you get gaps or color from neighboring areas.</p>
+
+<h2>Step 5: check the settings</h2>
+<p>The defaults are usually fine. The one you must check is <b>UV channel</b>.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Setting</th><th>What it does</th><th>Default</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>Bake maps</b></td><td>Diffuse, Normal, or both</td><td>Diffuse</td></tr>
+    <tr><td><b>UV channel</b></td><td>Which channel of the Target holds the unwrap</td><td>1</td></tr>
+    <tr><td><b>Padding px</b></td><td>Extends color past the UV island edges, to avoid seams</td><td>16</td></tr>
+    <tr><td><b>Ray offset</b></td><td>Distance from the Target to the Source when looking for color. The Auto button gives a starting value based on object size</td><td>Auto</td></tr>
+    <tr><td><b>Map size</b></td><td>Square texture size, 512 to 8192</td><td>2048</td></tr>
+    <tr><td><b>Format</b></td><td>PNG, JPG or TGA</td><td>PNG</td></tr>
+    <tr><td><b>Assign new material to Target</b></td><td>Creates a Standard material with the baked maps and assigns it</td><td>On</td></tr>
+    <tr><td><b>Normal map: flip green</b></td><td>Inverts the green channel of the normal map for DirectX or Unreal</td><td>Off</td></tr>
+    <tr><td><b>Export package after bake</b></td><td>Exports the Target as FBX with copies of the textures in a new folder. Needs the material option on</td><td>Off</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure class="shot">
+  <img src="/assets/guides/ai2tex-window.png" alt="The ai2tex window in 3ds Max with Source, Target and bake settings" loading="lazy" onerror="this.closest('figure').remove()">
+  <figcaption>The ai2tex window before the bake.</figcaption>
+</figure>
+
+<h2>Step 6: bake</h2>
+<p>Choose the maps and click <b>Bake</b>. While the bake runs, 3ds Max is busy and you cannot work in the scene. When it finishes, Explorer opens with the new files selected.</p>
+<p>During the bake ai2tex temporarily changes some scene settings: it adds a Projection modifier to the Target, switches the renderer to Default Scanline and converts supported source materials to Standard. All of that is restored afterward.</p>
+<p>The files are saved next to the first Source texture it finds. If the Source has no texture file, they go to the scene folder, and if the scene is not saved, to the 3ds Max Images folder. Existing files are never overwritten: a repeat run adds <span class="code">_1</span>, <span class="code">_2</span> and so on. The normal map is always saved as PNG.</p>
+
+<figure class="shot">
+  <img src="/assets/guides/ai2tex-baked-result.png" alt="Baked texture applied to the retopologized Target in 3ds Max" loading="lazy" onerror="this.closest('figure').remove()">
+  <figcaption>The baked texture on the Target.</figcaption>
+</figure>
+
+<h2>When the result looks wrong</h2>
+
+<h3>Holes or black patches</h3>
+<p>The Ray offset is too small and the rays miss the Source. Increase it and bake again.</p>
+
+<h3>Color from the back side or from a neighboring part of the model</h3>
+<p>The Ray offset is too large. Reduce it. Auto is only a starting estimate (about 2% of the object's largest size), so most models need a small adjustment.</p>
+
+<h3>You cannot tell whether a black area is a miss or a black material</h3>
+<p>Turn on <b>Debug: ray misses = magenta</b> and bake again. Magenta means a ray missed the Source. Black without any magenta points to a problem with the Source material, not with the rays.</p>
+
+<h3>"No unwrap in channel N"</h3>
+<p>The Target has no UVs in the channel you selected. Pick the channel that actually holds your unwrap.</p>
+
+<h3>Empty or gray texture</h3>
+<p>Check the material type of the Source and whether its map is one that ai2tex supports (see the list above).</p>
+
+<h3>The normal map looks flat</h3>
+<p>The normal map carries geometric detail only. If the detail of your model exists only in its painted color texture and not in the geometry, the baked normal map will be almost flat.</p>
+
+<h2>What ai2tex does not do</h2>
+<ul>
+  <li>It bakes Diffuse / Base Color and Normal. Roughness, Metallic, Opacity, Emission and AO are not transferred.</li>
+  <li>It works with one Source and one Target at a time. There is no batch mode.</li>
+  <li>The output textures are square.</li>
+  <li>With the new material option on, the Target's previous material is replaced.</li>
+  <li>If 3ds Max crashes in the middle of a bake, some of the temporary changes can stay in the scene (the Projection modifier on the Target, the temporary Source material, the Scanline renderer). They can be restored by hand.</li>
+</ul>
+
+<p>ai2tex is free. You can get it on the <a href="/index.html#download">download section of the main page</a>, and the full parameter list is in the <a href="/documentation.html">documentation</a>.</p>
+
+</article>
+</main>
+
+<footer class="footer">
+  <div class="container footer-grid">
+
+    <div>
+      <a class="brand" href="/index.html">
+        <img class="brand-mark" src="/assets/logo-mark.svg" alt="">
+        <span>ai2tex</span>
+      </a>
+      <p>Free tools for modern 3D workflows.</p>
+      <p>Questions about ai2tex: <a href="mailto:tools@toritex.com?subject=ai2tex%20Support">tools@toritex.com</a></p>
+    </div>
+
+    <div class="footer-links">
+      <a href="/index.html">Overview</a>
+      <a href="/index.html#download">Download</a>
+      <a href="/documentation.html">Documentation</a>
+      <a href="https://toritex.com/tools/">More Toritex tools</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="#" data-cookie-settings>Cookie settings</a>
+    </div>
+
+    <small>© 2026 ai2tex</small>
+
+  </div>
+</footer>
+
+<script src="/consent.js" defer></script>
+
+</body>
+</html>
